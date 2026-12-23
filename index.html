@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17131a">
+<title>Посадка Starship на башню</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317131a'/%3E%3Cpath d='M16 3c-3 4-4 7-4 11v11h8V14c0-4-1-7-4-11zM12 18l-4 4v3h4zM20 18l4 4v3h-4z' fill='%23f5ece2'/%3E%3Cpath d='M13 26h6l-3 5z' fill='%23ffb368'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#f5ece2;--dim:#c9bcb4;--line:#f5ece233;--night:#17131a;--flame:#ffb368;--ok:#a5e3cd;--bad:#ff7a5c;
+ --num:"DIN Alternate","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;--txt:"Avenir Next","Segoe UI Variable Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --l:max(20px,env(safe-area-inset-left));--r:max(20px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));--t:max(16px,env(safe-area-inset-top))}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:15px/1.4 var(--txt);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+canvas:active{cursor:grabbing}
+button,select{font:inherit;color:inherit;background:none;border:0;border-radius:4px;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+.shade{position:fixed;left:0;right:0;pointer-events:none}
+.shade.a{top:0;height:150px;background:linear-gradient(#17131a9c,#17131a00)}
+.shade.b{bottom:0;height:calc(var(--panel,230px) + 60px);background:linear-gradient(#17131a00,#17131a8c 45%,#17131acc)}
+header{position:fixed;top:var(--t);left:var(--l);right:var(--r);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font:600 21px/1.15 var(--txt);letter-spacing:-.01em;white-space:nowrap}
+.sub{color:var(--dim);font-size:14px;margin-top:3px;white-space:nowrap;width:0;text-shadow:0 1px 6px #0009}
+.top{display:flex;gap:4px;flex:none;margin-top:-11px}
+.top button{min-height:44px;padding:0 12px;font-weight:500;text-shadow:0 1px 6px #000a}
+.top button:hover,.row button:hover{color:var(--flame)}
+#cap{position:fixed;left:50%;top:calc(var(--t) + 66px);transform:translateX(-50%);width:max-content;max-width:min(560px,86vw);text-align:center;font-weight:600;font-size:17px;line-height:1.3;text-shadow:0 1px 10px #000c,0 0 2px #0009;opacity:0;transition:opacity .35s;pointer-events:none;text-wrap:balance}
+#cap.on{opacity:1}
+#panel{position:fixed;left:var(--l);right:var(--r);bottom:var(--b);max-width:1240px;margin:0 auto;pointer-events:none}
+#panel button,#panel select,#panel input{pointer-events:auto}
+.tele{display:grid;grid-template-columns:auto auto 1fr auto auto auto auto;gap:0 34px;align-items:end;margin-bottom:6px}
+.k{color:var(--dim);font-size:13px;line-height:1.2;white-space:nowrap}
+.v{font:400 25px/1.1 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.v small{font:400 14px var(--txt);color:var(--dim)}
+.big .v{font-size:46px;line-height:1}.big .v b{font-weight:400}.big.sp{min-width:118px}.big.al{min-width:122px}
+#phase{justify-self:center;align-self:center;text-align:center;font-weight:600;font-size:19px;line-height:1.2}
+.ic{display:flex;gap:9px;align-items:center}
+svg{display:block;overflow:visible}
+.bar{width:92px;height:4px;background:#f5ece230;border-radius:2px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--ink);transform-origin:0 50%}
+.bar.low i{background:var(--bad)}
+.tl{position:relative;height:42px;margin:0 1px}
+.tl input{position:absolute;inset:0;width:100%;height:26px;margin:0;opacity:0;cursor:pointer;touch-action:none}
+.tl input:focus-visible~.trk{outline:2px solid var(--flame);outline-offset:4px}
+.trk{position:absolute;left:0;right:0;top:12px;height:3px;background:#f5ece233;border-radius:2px;pointer-events:none}
+.trk i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:2px;width:0}
+.trk em{position:absolute;top:-3px;width:2px;height:9px;background:var(--dim);transform:translateX(-1px)}
+.trk em span{position:absolute;top:13px;left:50%;transform:translateX(-50%);font:400 12px/1 var(--txt);color:var(--dim);white-space:nowrap}
+.trk em.r span{left:auto;right:0;transform:none}
+.trk em.end{background:var(--ok)}.trk em.end.bad{background:var(--bad)}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.grp{display:flex;align-items:center;gap:2px}
+.grp button{min-width:44px;height:44px;padding:0 11px;font-weight:500;white-space:nowrap}
+.grp button[aria-pressed=true]{color:var(--flame);box-shadow:inset 0 -2px var(--flame);border-radius:0}
+#play{padding:0;display:grid;place-items:center}
+.go{gap:10px}
+.sel{position:relative}
+.sel select{height:44px;padding:0 32px 0 14px;border:1px solid var(--line);appearance:none;-webkit-appearance:none;font-weight:500;max-width:100%}
+.sel select option{color:#17131a;background:#fff}
+.sel:after{content:"";position:absolute;right:14px;top:17px;width:6px;height:6px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+#new{height:44px;padding:0 20px;background:var(--flame);color:#26170b;font-weight:600;white-space:nowrap}
+#new:hover{background:#ffc489;color:#26170b}
+#res{position:fixed;left:var(--l);top:calc(var(--t) + 74px);width:min(330px,calc(100vw - 40px));background:#17131ad9;padding:18px 20px 16px;border-radius:6px;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#res h2{font:600 25px/1.1 var(--txt);letter-spacing:-.01em;color:var(--ok);padding-right:34px}
+#res.bad h2{color:var(--bad)}
+#res p{margin:7px 0 10px;color:var(--ink);text-wrap:pretty}
+#res table{width:100%;border-collapse:collapse;font-size:14px}
+#res td{padding:5px 0;border-top:1px solid #f5ece21f;color:var(--dim)}
+#res td:nth-child(2){font:400 18px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;white-space:nowrap}
+#res td:nth-child(3){text-align:right;white-space:nowrap;padding-left:12px}
+#res tr.x td:nth-child(2){color:var(--bad)}
+.x-b{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:24px;line-height:1;color:var(--dim)}
+dialog{border:0;padding:0;margin:auto;width:min(640px,calc(100vw - 32px));max-height:min(86dvh,760px);background:#201a22;color:var(--ink);border-radius:8px;overflow:hidden}
+dialog::backdrop{background:#0d0a0fb0}
+.doc{padding:26px 28px 30px;overflow:auto;max-height:min(86dvh,760px);-webkit-overflow-scrolling:touch}
+.doc h2{font:600 24px/1.2 var(--txt);margin:0 40px 12px 0}.doc h3{font:600 16px/1.3 var(--txt);margin:20px 0 5px;color:var(--flame)}
+.doc p,.doc li{color:#e6dbd2;text-wrap:pretty}.doc ul{padding-left:18px}.doc li{margin:5px 0}.doc p+p{margin-top:8px}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:var(--night);padding:24px;transition:opacity .7s;font-size:17px;z-index:5}
+#load.off{opacity:0;pointer-events:none}
+@media (max-width:1080px){.tele{gap:0 22px}.big .v{font-size:38px}.w-hide{display:none}.grp button{padding:0 9px}}
+/* телефон вертикально */
+@media (max-width:760px) and (orientation:portrait){
+ :root{--l:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right))}
+ h1{font-size:18px}.sub{font-size:13px}.top button{padding:0 8px;font-size:14px}
+ .tele{grid-template-columns:1fr 1fr 1fr;gap:9px 12px;margin-bottom:4px}
+ #phase{grid-column:1/-1;grid-row:1;justify-self:start;font-size:17px;text-align:left}
+ .big .v{font-size:36px}.big.sp,.big.al{min-width:0}.v{font-size:21px}.wind{display:none}.big.sp{grid-column:1}.big.al{grid-column:2}.en{grid-column:3;grid-row:2;align-self:end}.ti{grid-column:1}.fu{grid-column:2/4}
+ .fu .ic{align-items:center}.bar{width:100%;min-width:110px}
+ .row{flex-wrap:wrap;gap:4px 8px}.grp button{padding:0 8px;font-size:15px}.grp.cam{width:100%;order:2;justify-content:space-between}.grp.play{width:100%;order:1;justify-content:space-between}.go{order:3;width:100%}.sel{flex:1}.sel select{width:100%}
+ #cap{font-size:16px;top:calc(var(--t) + 54px)}#res{top:calc(var(--t) + 50px);width:auto;right:var(--r);padding:12px 16px 10px}#res h2{font-size:20px}#res p{margin:3px 0 6px;font-size:14px;line-height:1.3}#res tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#res tr{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:4px 0;border-top:1px solid #f5ece21f;align-items:baseline}#res td{padding:0;border:0;font-size:13px}#res td:first-child{grid-column:1/-1}#res td:nth-child(2){text-align:left;font-size:17px}#res td:nth-child(3){text-align:left;padding:0;font-size:12px}
+ .trk em.opt span{display:none}}
+/* телефон горизонтально */
+@media (max-height:480px){
+ h1{font-size:16px}.sub{font-size:12px;margin-top:1px}:root{--t:max(8px,env(safe-area-inset-top));--b:max(4px,env(safe-area-inset-bottom))}
+ .tele{gap:0 18px;margin-bottom:0}.big .v{font-size:30px}.big.sp{min-width:88px}.big.al{min-width:84px}.v{font-size:19px}.k{font-size:12px}#phase{font-size:15px}.wind{display:none}
+ .tl{height:26px}.trk{top:10px}.trk em span{display:none}.grp button{padding:0 6px;font-size:14px;min-width:38px;height:42px}.top button{padding:0 9px;font-size:14px}.go{gap:6px;position:fixed;top:calc(var(--t) - 6px);right:calc(var(--r) + 208px)}.grp.go #new{padding:0 11px;height:36px}.sel select{font-size:14px;padding:0 26px 0 10px;height:36px;width:146px}.sel:after{top:13px}.row{gap:2px}
+ #cap{font-size:15px;top:calc(var(--t) + 40px)}#res{top:calc(var(--t) + 44px);padding:10px 14px 8px;width:290px}#res h2{font-size:18px}#res p{margin:3px 0 5px;font-size:13px;line-height:1.3}#res td{padding:2px 0;font-size:12.5px}#res td:nth-child(2){font-size:15px}}
+@media (max-height:480px) and (max-width:740px){.sub{width:150px;overflow:hidden;text-overflow:ellipsis}}
+@media (prefers-reduced-motion:reduce){#res{animation:none}#cap,#load{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Трёхмерная сцена посадки корабля Starship на башню"></canvas>
+<div class="shade a"></div><div class="shade b"></div>
+<header>
+ <div><h1>Посадка Starship</h1><div class="sub" id="sub"></div></div>
+ <div class="top"><button id="light">День</button><button id="snd" aria-pressed="false">Звук</button><button id="info">О модели</button></div>
+</header>
+<div id="cap" role="status"></div>
+<section id="res" hidden aria-live="polite"><button class="x-b" id="resx" aria-label="Закрыть">×</button><h2></h2><p></p><table><tbody></tbody></table></section>
+<section id="panel" aria-label="Приборы и управление">
+ <div class="tele">
+  <div class="big sp"><div class="k">Скорость</div><div class="v" id="spd"><b></b> <small>км/ч</small></div></div>
+  <div class="big al"><div class="k">Высота</div><div class="v" id="alt"><b></b> <small>м</small></div></div>
+  <div id="phase"></div>
+  <div class="wind"><div class="k">Ветер</div><div class="ic"><svg width="20" height="20" viewBox="-10 -10 20 20" aria-hidden="true"><g id="wa"><path d="M0 8V-7M-4.5-2.5 0-7.5 4.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></g></svg><div class="v" id="win"></div></div></div>
+  <div class="ti"><div class="k">Наклон</div><div class="ic"><svg width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M0-14V14" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 2"/><g id="ti"><path d="M-2.4 11V-5.5C-2.4-9-1-11.5 0-13 1-11.5 2.4-9 2.4-5.5V11Z" fill="currentColor"/><path d="M-2.4 11V3L-4.6 6V11ZM2.4 11V3L4.6 6V11ZM-2.2-7.5-4.4-5V-2.6H-2.2ZM2.2-7.5 4.4-5V-2.6H2.2Z" fill="currentColor"/></g></svg><div class="v" id="til"></div></div></div>
+  <div class="fu"><div class="k">Топливо</div><div class="v" id="fue"></div><div class="bar" id="fub"><i></i></div></div>
+  <div class="en"><div class="k">Двигатели</div><div class="ic"><svg width="36" height="36" viewBox="-18 -18 36 36" id="eng" aria-hidden="true"></svg><div class="v" id="enn"></div></div></div>
+ </div>
+ <div class="tl"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Время полёта"><div class="trk" id="trk"><i></i></div></div>
+ <div class="row">
+  <div class="grp play"><button id="play" aria-label="Пауза"></button><button id="rep">Повторить</button><span class="grp" id="spds" role="group" aria-label="Скорость показа"></span></div>
+  <div class="grp cam" id="cams" role="group" aria-label="Камера"></div>
+  <div class="grp go"><label class="sel"><select id="cond" aria-label="Условия полёта"></select></label><button id="new">Новый полёт</button></div>
+ </div>
+</section>
+<dialog id="dlg" aria-labelledby="dh"><button class="x-b" id="dlgx" aria-label="Закрыть">×</button><div class="doc" tabindex="-1">
+ <h2 id="dh">Что здесь настоящее, а что допущение</h2>
+ <p>Полёт не записан заранее. Симулятор считает силы 200 раз в секунду, автопилот 50 раз в секунду читает датчики с шумом и командует двигателями, закрылками и руками башни. Номер и тип полёта он не знает.</p>
+ <h3>Из открытых данных</h3>
+ <ul><li>Корабль: длина около 52 м, диаметр 9 м, три обычных двигателя Raptor и три вакуумных. Вакуумные при посадке не работают.</li><li>Башня высотой 146 м, руки смыкаются вокруг корабля, и он повисает на упорах.</li><li>Порядок посадки: падение брюхом вниз, запуск трёх двигателей, переворот, затем два двигателя, потом один.</li><li>Корабль впервые поймали 14&nbsp;ноября 2026 года в 15-м полёте (Ship 42). 22&nbsp;декабря 2026 года в 16-м полёте поймали Ship 43.</li></ul>
+ <h3>Допущения модели</h3>
+ <ul><li>Сухая масса 120 т, запас топлива 19–33 т, тяга и дросселирование двигателей, аэродинамика корпуса и закрылков.</li><li>Размеры рук, высота ловли 95 м и пределы: вниз до 2,5 м/с, вбок до 1,5 м/с, наклон до 5°.</li><li>Ветер, порывы, отказы двигателей и стартовая точка на высоте около 3 км.</li><li>Берег, лагуна, постройки, погода, дым и форма факела нарисованы по фотографиям площадки, без точных размеров.</li><li>После касания упоров и после неудачи движение и взрыв показаны условно: симулятор на этом заканчивается.</li></ul>
+ <h3>Условие «За пределом»</h3>
+ <p>Автопилот настроен на условия симулятора и почти не промахивается. Чтобы увидеть неудачу, выберите «За пределом»: там ураганный ветер или почти пустые баки, которых в обычных полётах нет.</p>
+ <h3>Источник</h3><p>Википедия: статьи о 15-м и 16-м полётах Starship, о корабле и о площадке Starbase. Это не проект SpaceX.</p>
+</div></dialog>
+<div id="load"><div>Собираю корабль и башню…</div></div>
+<script src="en.js"></script>
+<script>function again(){try{if(!sessionStorage.r){sessionStorage.r=1;return location.reload()}}catch(e){}document.querySelector("#load div").textContent="Файлы страницы не загрузились. Обновите страницу."}</script>
+<script type="module" src="app.js" onerror="again()"></script>
+</body>
+</html>
