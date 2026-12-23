@@ -2,7 +2,7 @@
 const R = Math.random, sat = x => Math.max(0, Math.min(1, x));
 export class FX {
   constructor() { this.clear(); }
-  clear() { this.p = []; this.acc = {}; this.fire = 0; this.firePos = [0, 5, 0]; this.pool = null; this.wreck = null; }
+  clear() { this.p = []; this.acc = {}; this.fire = 0; this.firePos = [0, 5, 0]; this.pool = null; this.wreck = null; this.torn = null; }
   add(x, y, z, vx, vy, vz, s, gs, a, life, c, o = {}) { if (this.p.length > 620) this.p.shift(); this.p.push({ x, y, z, vx, vy, vz, s, gs, a0: a, a: 0, life, age: 0, c, h: 0, h0: o.h || 0, hl: o.hl || 1, buoy: o.b || 0, drag: o.d ?? 1, add: o.add || 0, r: R() * 6.28, vr: (R() - .5) * .5, sd: R() * 9, w: o.w ?? 1, ty: o.ty || 0 }); }
   rate(k, n, dt, f) { let a = (this.acc[k] || 0) + n * dt; while (a >= 1) { a--; f(); } this.acc[k] = a; }
   // S: положение корабля, тяга; W: ветер
@@ -20,6 +20,13 @@ export class FX {
   }
   vent(S, dt, k) { const up = S.up; this.rate('vent', 9 * k, dt, () => { const s = R() < .5 ? 1 : -1; this.add(S.pos[0] + S.X[0] * 4.5 * s, S.pos[1] - 6 * up[1] + R() * 3, S.pos[2] + S.X[2] * 4.5 * s, S.X[0] * s * 5, -1.5, S.X[2] * s * 5, .8, 2.6, .20 * k, 2.6, [.9, .9, .9], { d: 1.2, b: -.6 }); });
     this.rate('skirt', 10 * k, dt, () => this.add(S.pos[0] + (R() - .5) * 5, S.pos[1] - 25, S.pos[2] + (R() - .5) * 5, (R() - .5) * 3, -4, (R() - .5) * 3, 1.6, 3, .16 * k, 3, [.62, .60, .58], { d: .8, b: 1 })); }
+  // утечка: топливо вырывается из борта и сразу испаряется
+  leak(S, dt) { const v = S.vel, X = S.X, up = S.up, Z = S.Z; this.rate('leak', 46, dt, () => { const l = R() * dt, o = [0, 1, 2].map(k => S.pos[k] - v[k] * l - up[k] * 9 + X[k] * 4.6 + Z[k] * 1.5), j = () => (R() - .5) * 5; this.add(o[0], o[1], o[2], v[0] * .75 + X[0] * 17 + j(), v[1] * .75 + X[1] * 17 + j(), v[2] * .75 + X[2] * 17 + j(), .9, 5.5, .42, 1.5, [.93, .95, .98], { d: 1.6 }); }); }
+  // пыль, которую ветер гонит по площадке
+  dust(W, dt) { const s = Math.hypot(W[0], W[2]); if (s < 8) return; this.rate('dust', Math.min(16, (s - 6) * .9), dt, () => { const a = (R() - .5) * 150, b = -70 - R() * 50, x = W[0] / s, z = W[2] / s; this.add(x * b - z * a, 2, z * b + x * a, W[0], .3, W[2], 4 + 4 * R(), 3.2, .16, 5.5, [.60, .52, .42], { d: 2, b: .25 }); }); }
+  // оторванный закрылок отстаёт от корабля и кувыркается
+  tear(i, S, c) { const s = c.x > 0 ? 1 : -1; this.torn = { i, c: [c.x, c.y], q: S.q.slice(), p: [0, 1, 2].map(k => S.pos[k] + S.X[k] * c.x + S.up[k] * c.y), v: [0, 1, 2].map(k => S.vel[k] * .93 + S.X[k] * s * 9 + S.Z[k] * 6), w: [2.6, 1.1 * s, 3.1 * s] };
+    for (let n = 0; n < 16; n++) this.add(...this.torn.p, S.vel[0] + (R() - .5) * 26, S.vel[1] + R() * 24, S.vel[2] + (R() - .5) * 26, 1.2, 5, .5, 1.6, [.35, .33, .32], { d: 1.4, h: .5, hl: .5 }); }
   boom(p, k, vel = [0, 0, 0]) {
     this.fire = Math.max(this.fire, k); this.firePos = [p[0], Math.max(8, p[1] + 6), p[2]];
     for (let i = 0; i < 70 * k; i++) { const a = R() * 6.283, e = Math.asin(R() * (p[1] < 30 ? 1 : 2) - (p[1] < 30 ? 0 : 1)), v = (14 + 40 * R()) * (.5 + .5 * k), c = Math.cos(e); this.add(p[0] + (R() - .5) * 14 * k, Math.max(2, p[1] + R() * 8 * k), p[2] + (R() - .5) * 14 * k, Math.cos(a) * c * v + vel[0] * .3, Math.sin(e) * v + vel[1] * .15, Math.sin(a) * c * v + vel[2] * .3, (5 + 5 * R()) * k, 9 * k, .85, 3 + 4 * R(), [.066, .066, .072], { h: 1.15, hl: 1 + 1.5 * R(), d: 1.5, b: 6.5 }); }
@@ -32,8 +39,10 @@ export class FX {
     if (this.pool) { const o = this.pool; o.t += dt; const k = Math.exp(-o.t / 40); this.fire = Math.max(this.fire, .085 * k * (1 + .25 * Math.sin(o.t * 17) * Math.sin(o.t * 7.3)));
       this.rate('pf', 26 * k, dt, () => this.add(o.p[0] + (R() - .5) * 26, 2, o.p[2] + (R() - .5) * 22, 0, 6 + 6 * R(), 0, 3.5 + 2 * R(), 3, .8, 1.5 + R(), [.05, .045, .04], { h: 1.05, hl: .9, d: .6, b: 7 }));
       this.rate('ps', 17 * k, dt, () => this.add(o.p[0] + (R() - .5) * 20, 9, o.p[2] + (R() - .5) * 18, 0, 11, 0, 6, 5, .5, 11, [.072, .072, .078], { d: .35, b: 5.2 })); }
-    if (this.wreck) for (const w of this.wreck) { w.v[1] -= 9.81 * dt; for (let i = 0; i < 3; i++) w.p[i] += w.v[i] * dt; const g = 1.2; if (w.p[1] < g) { w.p[1] = g; if (w.v[1] < 0) w.v[1] *= -.25; const f = Math.exp(-dt * 3.5); w.v[0] *= f; w.v[2] *= f; w.w = w.w.map(x => x * f); } const [a, b, c, d] = w.q, [x, y, z] = w.w, h = dt / 2; w.q = norm([a - h * (b * x + c * y + d * z), b + h * (a * x + y * d - z * c), c + h * (a * y + z * b - x * d), d + h * (a * z + x * c - y * b)]); }
+    if (this.wreck) for (const w of this.wreck) { w.v[1] -= 9.81 * dt; for (let i = 0; i < 3; i++) w.p[i] += w.v[i] * dt; const g = 1.2; if (w.p[1] < g) { w.p[1] = g; if (w.v[1] < 0) w.v[1] *= -.25; const f = Math.exp(-dt * 3.5); w.v[0] *= f; w.v[2] *= f; w.w = w.w.map(x => x * f); } w.q = spin(w.q, w.w, dt); }
+    if (this.torn) { const w = this.torn, f = Math.exp(-dt * .55); for (let i = 0; i < 3; i++) { w.v[i] = W[i] + (w.v[i] - W[i]) * f; } w.v[1] -= 9.81 * dt; for (let i = 0; i < 3; i++) w.p[i] += w.v[i] * dt; if (w.p[1] < 1) { w.p[1] = 1; w.v = [0, 0, 0]; w.w = [0, 0, 0]; } w.q = spin(w.q, w.w, dt); }
     const o = []; for (const p of this.p) { p.age += dt; if (p.age >= p.life) continue; const k = 1 - Math.exp(-p.drag * dt), g = sat(p.y / 25 + .35) * p.w; p.vx += (W[0] * g - p.vx) * k; p.vy += (p.buoy - p.vy) * k; p.vz += (W[2] * g - p.vz) * k; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < p.s * .25) p.y += (p.s * .25 - p.y) * .5; p.gs *= Math.exp(-dt * .45); p.s += p.gs * dt; p.r += p.vr * dt; const u = p.age / p.life; p.a = p.a0 * sat(p.age / .12) * Math.pow(1 - u, 1.25); p.h = p.h0 * sat(1 - p.age / p.hl); o.push(p); } this.p = o;
   }
 }
+const spin = ([a, b, c, d], [x, y, z], dt) => { const h = dt / 2; return norm([a - h * (b * x + c * y + d * z), b + h * (a * x + y * d - z * c), c + h * (a * y + z * b - x * d), d + h * (a * z + x * c - y * b)]); };
 const norm = q => { const n = Math.hypot(...q); return q.map(x => x / n); };

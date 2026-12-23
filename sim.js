@@ -1,4 +1,4 @@
-// Симулятор возврата корабля Starship к башне. Общий для всех участников, менять нельзя.
+// Симулятор возврата корабля Starship к башне. Общий для всех участников, менять нельзя. Версия 2: с неисправностями.
 // Работает в node и в браузере: import { Sim, scenario, C } from './sim.js'
 // СИ. Мир: x от башни наружу, y вверх, z вбок. Начало координат на земле под точкой ловли.
 // Тело: X_b вправо (там закрылки и упоры для ловли), Y_b к носу, Z_b спина. Брюхо смотрит в -Z_b. X_b × Y_b = Z_b.
@@ -30,6 +30,22 @@ const axis = (x, y, z, a) => { const s = Math.sin(a / 2); return [Math.cos(a / 2
 export function rng(seed) { let a = seed >>> 0; const u = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   return { u, r: (a, b) => a + (b - a) * u(), n: () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u()) }; }
 
+// Неисправности. Без sc.fault полёт точно такой же, как раньше. rt хранится отдельно, чтобы не сдвигать общий генератор.
+export const FAULTS = {
+  stuck: 'заклинил дроссель одного двигателя', weak: 'двигатели недодают тягу', gimbal: 'двигатель застрял в повороте', oneLeft: 'запустился только один двигатель', leak: 'утечка топлива',
+  flap: 'закрылок оторвало', rcs: 'не работают малые двигатели', nav: 'навигация врёт скачками', blind: 'датчики пропадают на секунды', arm: 'руки башни смыкаются втрое медленнее',
+};
+export function addFault(sc, kind) {
+  const g = rng(sc.seed ^ 0x3c6ef372), D = Math.PI / 180, f = { kind, i: Math.floor(g.u() * 3), a: g.u(), t: 0 };
+  if (kind === 'stuck') Object.assign(f, { t: g.r(.5, 4), level: g.u() < .5 ? g.r(.4, .55) : g.r(.8, 1) });
+  if (kind === 'weak') f.k = g.r(.6, .75);
+  if (kind === 'gimbal') { const b = g.r(4, 9) * D, a = g.r(0, 6.283); Object.assign(f, { gx: b * Math.cos(a), gz: b * Math.sin(a) }); }
+  if (kind === 'leak') Object.assign(f, { t: g.r(3, 18), rate: g.r(250, 450) });
+  if (kind === 'flap') Object.assign(f, { i: Math.floor(g.u() * 4), t: g.r(2, 14) });
+  if (kind === 'nav') f.s = g.r(15, 60);
+  if (kind === 'blind') f.d = g.r(1, 2);
+  return { ...sc, kind: 'calm', prop: sc.kind === 'lowFuel' ? 3e4 : sc.prop, fault: f };
+}
 // Условия полёта по номеру. kind: calm, wind, noStart (один двигатель не запустится), dies (один погаснет в полёте), lowFuel
 export function scenario(seed) {
   const g = rng(seed), k = g.u(), D = Math.PI / 180;
@@ -51,11 +67,17 @@ export class Sim {
     const base = qmul(axis(0, 1, 0, Math.PI / 2), axis(1, 0, 0, -Math.PI / 2));
     this.q = qnorm(qmul(axis(0, 1, 0, sc.heading), qmul(base, qmul(axis(1, 0, 0, sc.pitch), axis(0, 1, 0, sc.roll)))));
     this.eng = [0, 1, 2].map(() => ({ st: 'off', thr: 0, gx: 0, gz: 0, t0: 0 }));
-    this.flap = [.5, .5, .57, .57]; this.arm = 0; this.gv = [0, 0, 0]; this.done = null; this.cmd = {};
+    this.flap = [.5, .5, .57, .57]; this.arm = 0; this.gv = [0, 0, 0]; this.done = null; this.cmd = {}; this.f = sc.fault || {}; this.fg = rng(sc.seed ^ 0x1b873593); this.jump = [0, 0, 0]; this.jt = 0; this.hold = null; this.ht = 8 + 4 * this.fg.u();
   }
   get mass() { return C.dry + this.prop; }
   windAt(y) { const k = Math.pow(cl(y, 5, 3000) / 100, .14); return [this.sc.wind[0] * k + this.gv[0], this.gv[1], this.sc.wind[2] * k + this.gv[2]]; }
   sensors() {
+    const s = this.clean(), f = this.f, g = this.fg;
+    if (f.kind === 'nav') { if (this.t > this.jt) { const on = this.jump[0] === 0; this.jump = on ? [g.n() * f.s, g.n() * f.s * .5, g.n() * f.s] : [0, 0, 0]; this.jt = this.t + (on ? g.r(.1, .5) : g.r(.3, 1.5)); } s.pos = s.pos.map((v, i) => v + this.jump[i]); }
+    if (f.kind === 'blind') { if (this.t > this.ht) { if (this.hold) { this.hold = null; this.ht = this.t + g.r(2, 5); } else { this.hold = s; this.ht = this.t + f.d; } } if (this.hold) return JSON.parse(JSON.stringify(this.hold)); }
+    return s;
+  }
+  clean() {
     const n = s => this.g.n() * s, D = Math.PI / 180;
     return { t: this.t, pos: this.pos.map(v => v + n(.15)), vel: this.vel.map(v => v + n(.05)),
       q: qnorm(qmul(this.q, [1, n(.05 * D), n(.05 * D), n(.05 * D)])), omega: this.w.map(v => v + n(.05 * D)),   // omega в осях тела
@@ -70,27 +92,30 @@ export class Sim {
   }
   step() {
     if (this.done) return this.done;
-    const dt = C.dt, sc = this.sc;
+    const dt = C.dt, sc = this.sc, f0 = this.f;
     if (this.n % C.ctrlEvery === 0) { const c = this.pilot(this.sensors()) || {}; this.cmd = JSON.parse(JSON.stringify(c)); }
     const c = this.cmd; this.n++; this.t += dt;
     // ветер с порывами
     for (let i = 0; i < 3; i++) this.gv[i] += (-this.gv[i] / 2.5) * dt + (i === 1 ? .4 : 1) * sc.gust * Math.sqrt(2 * dt / 2.5) * this.g.n();
     // приводы
-    for (let i = 0; i < 4; i++) { const d = cl(num(c.flaps?.[i] ?? .5), 0, 1) - this.flap[i]; this.flap[i] += cl(d, -C.flapRate * dt, C.flapRate * dt); }
-    this.arm = cl(this.arm + (c.closeArms ? 1 : -1) * dt / C.armTime, 0, 1);
+    for (let i = 0; i < 4; i++) { const d = cl(num(c.flaps?.[i] ?? .5), 0, 1) - this.flap[i]; this.flap[i] += cl(d, -C.flapRate * dt, C.flapRate * dt); if (f0.kind === 'flap' && f0.i === i && this.t > f0.t) this.flap[i] = 0; }
+    if (f0.kind === 'leak' && this.t > f0.t) this.prop = Math.max(0, this.prop - f0.rate * dt);
+    this.arm = cl(this.arm + (c.closeArms ? 1 : -1) * dt / (f0.kind === 'arm' ? C.armTime * 3 : C.armTime), 0, 1);
     let F = [0, 0, 0], M = [0, 0, 0];
     this.eng.forEach((e, i) => {
       const k = c.engines?.[i] || {};
       if (e.st === 'off' && k.on) { e.st = 'starting'; e.t0 = this.t; }
-      if (e.st === 'starting' && this.t - e.t0 > sc.startDelay[i]) { if (sc.kind === 'noStart' && i === sc.badEngine) e.st = 'dead'; else { e.st = 'on'; e.thr = C.minThr; e.t1 = this.t; } }
+      if (e.st === 'starting' && this.t - e.t0 > sc.startDelay[i]) { if (sc.kind === 'noStart' && i === sc.badEngine || f0.kind === 'oneLeft' && i !== f0.i) e.st = 'dead'; else { e.st = 'on'; e.thr = C.minThr; e.t1 = this.t; } }
       if (e.st === 'on' && !k.on) e.st = 'spent';                                             // выключенный заново не запускается
       if (e.st === 'on' && sc.kind === 'dies' && i === sc.badEngine && this.t - e.t1 > sc.dieAfter) e.st = 'dead';
       if (this.prop <= 0 && e.st === 'on') e.st = 'dead';
       if (e.st === 'on') e.thr += cl(cl(num(k.throttle), C.minThr, 1) - e.thr, -C.thrRate * dt, C.thrRate * dt); else e.thr = 0;
+      const jam = f0.kind === 'stuck' && i === f0.i && e.st === 'on' && this.t - e.t1 > f0.t; if (jam) e.thr = f0.level;
       for (const a of ['gx', 'gz']) e[a] += cl(cl(num(k[a]), -C.gimbalMax, C.gimbalMax) - e[a], -C.gimbalRate * dt, C.gimbalRate * dt);
+      if (f0.kind === 'gimbal' && i === f0.i) { e.gx = f0.gx; e.gz = f0.gz; }
       if (!e.thr) return;
       // gx > 0 толкает хвост в +X_b, gz > 0 толкает хвост в +Z_b
-      const T = e.thr * C.thrust, d = [Math.sin(e.gx), 0, Math.sin(e.gz)]; d[1] = Math.sqrt(1 - d[0] ** 2 - d[2] ** 2);
+      const T = e.thr * C.thrust * (f0.kind === 'weak' ? f0.k : 1), d = [Math.sin(e.gx), 0, Math.sin(e.gz)]; d[1] = Math.sqrt(1 - d[0] ** 2 - d[2] ** 2);
       const f = d.map(x => x * T), r = [C.engR * Math.cos(C.engAng[i]), -C.com, C.engR * Math.sin(C.engAng[i])];
       F = add(F, f); M = add(M, cross(r, f)); this.prop = Math.max(0, this.prop - T / (C.isp * C.g) * dt);
     });
@@ -103,7 +128,7 @@ export class Sim {
     F[1] -= .5 * rho * C.axialCdA * Math.abs(va[1]) * va[1];
     C.flaps.forEach((p, i) => { const r = [p.x, p.y, 0], vl = add(va, cross(this.w, r)), k = -.5 * rho * p.A * this.flap[i] * Math.abs(vl[2]) * vl[2];
       const f = [-Math.sign(p.x) * C.flapSide * Math.abs(k), 0, k]; F = add(F, f); M = add(M, cross(r, f)); });
-    for (let i = 0; i < 3; i++) M[i] += cl(num(c.rcs?.[i]), -1, 1) * C.rcs;
+    for (let i = 0; i < 3; i++) M[i] += cl(num(c.rcs?.[i]), -1, 1) * (f0.kind === 'rcs' ? 0 : C.rcs);
     // движение
     const m = this.mass, I = [m * 250, m * 16, m * 250], Iw = this.w.map((x, i) => x * I[i]), gy = cross(this.w, Iw);
     this.w = this.w.map((x, i) => x + (M[i] - gy[i]) / I[i] * dt);

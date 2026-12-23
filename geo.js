@@ -119,6 +119,8 @@ export function arm(s) {
   for (const z of [IN, 4.6]) { m.beam([0, 4.4, s * z], [L * .32, -.4, s * wo(.32) * (z > 1 ? 1 : .3)], .6, B); m.beam([0, -9.2, s * z], [0, 4.4, s * z], .8, B); } m.beam([0, 4.4, s * IN], [0, 4.4, s * 4.6], .6, B);
   return m.done();
 }
+// ветроуказатель: полосатый рукав вдоль +X, крепление в начале координат
+export function sock() { const m = new Mesh(), n = 5, L = 9; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, r = t => 1.5 - .8 * t, k = 12, M = i % 2 ? MAT.white : MAT.crane; for (let j = 0; j < k; j++) { const p = (t, q) => [L * t, r(t) * Math.cos(q / k * 6.2832), r(t) * Math.sin(q / k * 6.2832)]; m.quad(p(a, j), p(b, j), p(b, j + 1), p(a, j + 1), M); } } return m.done(); }
 // ---------- площадка вокруг
 export function site(rnd, wet = () => false) {
   const m = new Mesh();

@@ -1,4 +1,4 @@
-# Prompt
+# Prompt 1: landing
 
 Given once to Claude Opus 5.6, in Russian. Local paths are shortened.
 

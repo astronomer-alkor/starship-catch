@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17131a">
 <title>Посадка Starship на башню</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317131a'/%3E%3Cpath d='M16 3c-3 4-4 7-4 11v11h8V14c0-4-1-7-4-11zM12 18l-4 4v3h4zM20 18l4 4v3h-4z' fill='%23f5ece2'/%3E%3Cpath d='M13 26h6l-3 5z' fill='%23ffb368'/%3E%3C/svg%3E">
@@ -81,6 +81,65 @@ dialog::backdrop{background:#0d0a0fb0}
 .doc p,.doc li{color:#e6dbd2;text-wrap:pretty}.doc ul{padding-left:18px}.doc li{margin:5px 0}.doc p+p{margin-top:8px}
 #load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:var(--night);padding:24px;transition:opacity .7s;font-size:17px;z-index:5}
 #load.off{opacity:0;pointer-events:none}
+/* ---------- игра */
+body[data-mode=home] #panel,body[data-mode=play] #panel,body[data-mode=home] header .top .sh,body[data-mode=play] header .top .sh,body[data-mode=home] .sub,body[data-mode=play] .sub,body:not([data-mode=play]) #bPause,body:not([data-mode=play]) #gname,body[data-mode=home] #toGame,body[data-mode=play] #toGame{display:none}
+body:not([data-mode=show]) canvas{cursor:default}body[data-mode=play]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body[data-mode=play] .shade.b{height:230px}body[data-mode=home] .shade.b{height:46vh}
+#toGame{color:var(--flame);font-weight:600}
+#gname{color:var(--dim);font-size:14px;margin-top:3px;white-space:nowrap;text-shadow:0 1px 6px #0009}
+.sheet{position:fixed;left:var(--l);background:#17131ae0;border-radius:8px;z-index:3;overflow:auto;-webkit-overflow-scrolling:touch}
+#home{top:calc(var(--t) + 58px);width:min(440px,calc(100vw - 40px));max-height:calc(100dvh - var(--t) - 58px - var(--b));padding:24px 26px 14px}
+#home h2{font:600 32px/1.08 var(--txt);letter-spacing:-.02em;text-wrap:balance}
+#hSub{margin-top:9px;color:#e6dbd2;text-wrap:pretty}
+.main{display:flex;gap:10px;margin:18px 0 20px}
+.btn{min-height:48px;padding:0 20px;border-radius:5px;font-weight:600;white-space:nowrap;border:1px solid var(--line)}
+.btn:hover{border-color:var(--flame);color:var(--flame)}
+.btn.pri{background:var(--flame);border-color:var(--flame);color:#26170b}.btn.pri:hover{background:#ffc489;color:#26170b}
+#hGo{flex:1;font-size:18px;min-height:54px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg button{min-height:44px;border-radius:0;font-weight:600}.seg button[aria-pressed=true]{background:#f5ece2;color:#17131a}
+#hHelp{color:var(--dim);font-size:14px;margin:8px 0 14px;min-height:4.2em;text-wrap:pretty}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .sel{display:block}.two .sel select{width:100%;margin-top:4px;border-radius:5px;padding:0 28px 0 12px;font-size:16px}.two .sel:after{top:38px}.two .k{display:block}
+.link{display:block;width:100%;text-align:left;padding:11px 0;border-top:1px solid #f5ece21f;margin-top:14px;min-height:44px}.link b{display:block;font-weight:600}.link:hover b{color:var(--flame)}.link span{color:var(--dim);font-size:14px}
+.foot{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;border-top:1px solid #f5ece21f}.foot button{min-height:44px;font-weight:500}.foot button:hover{color:var(--flame)}.foot span{color:var(--dim);font-size:14px;margin-left:auto}
+#hud{position:fixed;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none}
+#hud>*{position:absolute}
+#lever,#stick,#acts button{pointer-events:auto;touch-action:none}
+#strip{left:calc(50% - 92px);transform:translateX(-50%);bottom:var(--b);display:flex;gap:30px;padding:12px 26px 11px;background:#17131ab8;border-radius:8px;align-items:flex-start}
+#strip>div{min-width:78px}#strip .v{font-size:30px;line-height:1.1}#strip .l{color:var(--dim);font-size:13px;white-space:nowrap;margin-top:1px}#strip .bar{margin-top:9px;width:86px}#strip .c-en .v{height:33px}
+#strip .ok .v{color:var(--ok)}#strip .bad .v,#strip .bad .l{color:var(--bad)}#strip .c-fu.bad i{background:var(--bad)}#strip.out .v{opacity:.35}
+#lever{left:var(--l);bottom:calc(var(--b) + 6px);width:132px;height:300px;cursor:ns-resize}#lever:before{content:"";position:absolute;inset:-8px var(--lr,0px) -6px -8px;border-radius:10px;background:#17131a7a}
+#levT{position:absolute;left:0;top:0;font-size:13px;color:var(--dim);white-space:nowrap;text-shadow:0 1px 6px #000a}
+.trk2{position:absolute;left:34px;top:46px;bottom:28px;width:8px;border-radius:4px;background:#f5ece23d;box-shadow:0 0 0 1px #17131a66}
+.zone{position:absolute;left:0;right:0;background:var(--ok);border-radius:3px;min-height:6px}
+.knob{position:absolute;left:50%;width:62px;height:30px;margin:-15px 0 0 -31px;border-radius:7px;background:var(--ink);box-shadow:0 2px 8px #0008}.knob:after{content:"";position:absolute;left:14px;right:14px;top:14px;height:2px;background:#17131a88}
+.now{position:absolute;left:-17px;width:0;height:0;margin-top:-6px;border:6px solid transparent;border-left:10px solid var(--flame);transition:top .1s linear}
+.ticks span{position:absolute;left:42px;transform:translateY(-50%);font-size:13px;color:var(--ink);white-space:nowrap;text-shadow:0 1px 5px #000c}.ticks .ok{color:var(--ok);font-weight:600}
+#lever .key,#stick .key{display:none;position:absolute;font-size:12px;color:var(--dim);white-space:nowrap;text-shadow:0 1px 5px #000c}.keys #lever .key,.keys #stick .key{display:block}#lever .key.u{top:20px;left:0}#lever .key.d{bottom:0;left:0}
+#stick{right:var(--r);bottom:calc(var(--b) + 6px);width:176px;height:176px;border-radius:50%;background:radial-gradient(#17131a5c,#17131a9c);border:1.5px solid #f5ece259;cursor:grab}
+#stick i{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:var(--ink);box-shadow:0 3px 12px #0009}
+#stick .key{top:-22px;left:50%;transform:translateX(-50%)}
+#acts{right:calc(var(--r) + 196px);bottom:calc(var(--b) + 6px);display:flex;flex-direction:column;gap:10px;width:128px}
+#acts button{position:relative;overflow:hidden;min-height:56px;border-radius:8px;background:#17131acc;border:1.5px solid #f5ece259;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:4px 6px}
+#acts b{font-weight:600;font-size:16px;position:relative}#acts span{font-size:12.5px;color:var(--dim);position:relative}#acts span:empty{display:none}#acts i{position:absolute;inset:0;background:#a5e3cd40;transform-origin:0 50%;transform:scaleX(0)}
+#acts .dim{opacity:.42}#acts .used{display:none}#acts .hot{background:var(--flame);border-color:var(--flame);color:#26170b;animation:pul 1s infinite}#acts .hot span{color:#5b3a1b}#acts .alarm{background:var(--bad);border-color:var(--bad);color:#26100b}#acts .alarm span{color:#4a1c12}
+@keyframes pul{50%{box-shadow:0 0 0 7px #ffb36840}}
+#acts .kb{display:none}.keys #acts button:after{content:attr(data-k);position:absolute;right:7px;top:5px;font-size:11px;color:inherit;opacity:.7}
+#mapb{right:var(--r);top:calc(var(--t) + 44px);width:168px}#map{position:static;width:168px;height:168px;touch-action:auto;cursor:default}#gwind{width:max-content;margin:5px auto 0;padding:1px 9px;border-radius:9px;background:#17131a99;font-size:13px;color:#b9dcf0}
+#gtag{left:var(--l);top:calc(var(--t) + 52px);background:var(--bad);color:#26100b;font-weight:600;font-size:14px;padding:4px 10px;border-radius:4px}
+#cap.alarm{color:#ffb09c}
+#mark,#spot{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none}
+#mark:before,#spot:before{content:"";position:absolute;width:34px;height:34px;left:-19px;top:-19px;border:2.5px solid var(--flame);border-radius:50%;box-shadow:0 0 0 1px #17131a80,inset 0 0 0 1px #17131a80}#mark:after{content:"";position:absolute;width:6px;height:6px;left:-3px;top:-3px;border-radius:50%;background:var(--flame)}
+#spot:before{border-color:var(--ok);border-radius:4px;width:26px;height:26px;left:-15px;top:-15px;border-style:dashed}
+#mark span,#spot span{position:absolute;left:24px;top:-10px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--flame);text-shadow:0 1px 5px #000d,0 0 2px #000}#spot span{color:var(--ok);left:auto;right:20px}
+#end{top:calc(var(--t) + 58px);width:min(400px,calc(100vw - 40px));max-height:calc(100dvh - var(--t) - 58px - var(--b));padding:20px 22px 12px;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+#end h2{font:600 26px/1.12 var(--txt);letter-spacing:-.01em;color:var(--ok)}#end.bad h2{color:var(--bad)}
+.stars{font-size:32px;line-height:1.15;letter-spacing:4px;margin-top:2px}.stars i{font-style:normal;color:#f5ece230}.stars i.on{color:var(--flame)}#end.bad .stars{display:none}
+.why{margin:6px 0 10px;text-wrap:pretty}#end table{width:100%;border-collapse:collapse;font-size:14px}#end th{font-weight:500;color:var(--dim);text-align:right;font-size:13px;padding-bottom:3px}#end td{padding:5px 0;border-top:1px solid #f5ece21f;color:var(--dim)}#end td+td{font:400 18px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;white-space:nowrap}#end td+td+td{color:var(--dim)}#end td.x{color:var(--bad)!important}
+.auto{color:var(--dim);font-size:14px;margin:9px 0 0;text-wrap:pretty}#end .main{margin:14px 0 8px}#end .main .btn{flex:1;padding:0 10px}#eLink{width:100%;background:#0003;border:1px solid var(--line);color:var(--ink);font:14px var(--txt);padding:8px;border-radius:4px;user-select:text;-webkit-user-select:text}
+#resPlay{width:100%;margin-top:12px}
+@media (max-width:1180px){#strip{gap:20px;padding:10px 18px}#strip>div{min-width:66px}#strip .v{font-size:26px}}
+@media (max-width:1060px) and (min-height:481px){#strip{left:var(--l);top:calc(var(--t) + 50px);bottom:auto;transform:none}#gtag{top:calc(var(--t) + 156px)}body[data-mode=play] #cap{top:calc(var(--t) + 196px)}}
 @media (max-width:1080px){.tele{gap:0 22px}.big .v{font-size:38px}.w-hide{display:none}.grp button{padding:0 9px}}
 /* телефон вертикально */
 @media (max-width:760px) and (orientation:portrait){
@@ -92,57 +151,84 @@ dialog::backdrop{background:#0d0a0fb0}
  .fu .ic{align-items:center}.bar{width:100%;min-width:110px}
  .row{flex-wrap:wrap;gap:4px 8px}.grp button{padding:0 8px;font-size:15px}.grp.cam{width:100%;order:2;justify-content:space-between}.grp.play{width:100%;order:1;justify-content:space-between}.go{order:3;width:100%}.sel{flex:1}.sel select{width:100%}
  #cap{font-size:16px;top:calc(var(--t) + 54px)}#res{top:calc(var(--t) + 50px);width:auto;right:var(--r);padding:12px 16px 10px}#res h2{font-size:20px}#res p{margin:3px 0 6px;font-size:14px;line-height:1.3}#res tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#res tr{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:4px 0;border-top:1px solid #f5ece21f;align-items:baseline}#res td{padding:0;border:0;font-size:13px}#res td:first-child{grid-column:1/-1}#res td:nth-child(2){text-align:left;font-size:17px}#res td:nth-child(3){text-align:left;padding:0;font-size:12px}
- .trk em.opt span{display:none}}
+ .trk em.opt span{display:none}
+ .top{margin-top:-12px;margin-right:-6px;gap:0}.top button{padding:0 6px}#gname{font-size:13px;position:absolute;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+ #home{top:auto;bottom:0;left:0;width:100%;max-height:74dvh;border-radius:14px 14px 0 0;padding:20px max(18px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}#home h2{font-size:27px}#hSub{font-size:15px;margin-top:6px}.main{margin:14px 0 14px}#hHelp{margin:7px 0 10px;font-size:13.5px}.link{margin-top:12px;padding:9px 0}
+ #end{top:auto;bottom:0;left:0;width:100%;max-height:74dvh;border-radius:14px 14px 0 0;padding:16px max(18px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}#end h2{font-size:23px}.stars{font-size:27px}#end td{padding:4px 0}
+ #strip{left:var(--l);right:var(--r);top:calc(var(--t) + 42px);bottom:auto;transform:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px 10px;padding:8px 12px}#strip>div{min-width:0}#strip .v{font-size:23px}#strip .k{font-size:12px}#strip .l{font-size:12px;margin-top:0}#strip .bar{margin-top:6px;width:80%}#strip .c-en{position:relative}#strip .c-en .v{height:25px}#strip .c-en svg{width:26px;height:26px}
+ #mapb{top:calc(var(--t) + 180px);width:112px}#map{width:112px;height:112px}#gtag{top:calc(var(--t) + 186px);font-size:13px}
+ #lever{--lr:-16px;width:104px;height:252px;left:max(10px,env(safe-area-inset-left))}#stick{width:156px;height:156px;right:max(12px,env(safe-area-inset-right))}#stick i{width:64px;height:64px;margin:-32px 0 0 -32px}
+ #acts{right:max(12px,env(safe-area-inset-right));bottom:calc(var(--b) + 172px);flex-direction:row;width:auto}#acts button{width:118px;min-height:58px;padding:4px 2px}#acts b{font-size:15px;white-space:nowrap}body[data-m=hard] #acts{gap:5px}body[data-m=hard] #acts button{width:78px;padding:4px 2px}body[data-m=hard] #acts b{font-size:14px;white-space:normal;text-align:center;line-height:1.1}
+ body[data-mode=play] #cap{top:auto;bottom:calc(var(--b) + 262px);max-width:92vw;padding:5px 11px;border-radius:6px;background:#17131ac9;text-shadow:none}}
 /* телефон горизонтально */
 @media (max-height:480px){
  h1{font-size:16px}.sub{font-size:12px;margin-top:1px}:root{--t:max(8px,env(safe-area-inset-top));--b:max(4px,env(safe-area-inset-bottom))}
  .tele{gap:0 18px;margin-bottom:0}.big .v{font-size:30px}.big.sp{min-width:88px}.big.al{min-width:84px}.v{font-size:19px}.k{font-size:12px}#phase{font-size:15px}.wind{display:none}
  .tl{height:26px}.trk{top:10px}.trk em span{display:none}.grp button{padding:0 6px;font-size:14px;min-width:38px;height:42px}.top button{padding:0 9px;font-size:14px}.go{gap:6px;position:fixed;top:calc(var(--t) - 6px);right:calc(var(--r) + 208px)}.grp.go #new{padding:0 11px;height:36px}.sel select{font-size:14px;padding:0 26px 0 10px;height:36px;width:146px}.sel:after{top:13px}.row{gap:2px}
  #cap{font-size:15px;top:calc(var(--t) + 40px)}#res{top:calc(var(--t) + 44px);padding:10px 14px 8px;width:290px}#res h2{font-size:18px}#res p{margin:3px 0 5px;font-size:13px;line-height:1.3}#res td{padding:2px 0;font-size:12.5px}#res td:nth-child(2){font-size:15px}}
+@media (max-height:480px){
+ #home,#end{top:max(6px,env(safe-area-inset-top));max-height:calc(100dvh - 12px);padding:12px 18px 6px;width:min(430px,58vw)}#home h2{font-size:22px}#hSub{font-size:13.5px;margin-top:4px}.main{margin:10px 0}#hGo{min-height:46px}#hHelp{font-size:13px;margin:6px 0 8px;min-height:0}.link{margin-top:8px;padding:7px 0}#end h2{font-size:20px}.stars{font-size:22px}.why{margin:2px 0 6px;font-size:14px;line-height:1.3}#end td{padding:3px 0}#end td+td{font-size:16px}.auto{margin-top:5px;font-size:13px}#end .main{margin:8px 0 2px}.btn{min-height:42px;font-size:14px}
+ body[data-mode=home] header h1,body[data-mode=play] header h1{display:none}#gname{font-size:13px;margin-top:4px}
+ #home,#end{background:#17131af4}#strip{left:calc(50% - 12px);display:grid;grid-template-columns:auto auto auto;gap:2px 18px;padding:6px 14px;bottom:max(6px,env(safe-area-inset-bottom))}#strip>div{min-width:72px;display:grid;grid-template-columns:auto 1fr;gap:0 6px;align-items:baseline}#strip .k{grid-column:1/-1;font-size:11.5px}#strip .v{font-size:20px}#strip .l{font-size:11.5px;margin:0}#strip .bar{width:44px;align-self:center;margin:0}#strip .c-en .v{height:22px}#strip .c-en svg{width:22px;height:22px}#strip .c-en .l{align-self:center}
+ #lever{--lr:-16px;height:min(262px,72vh);width:100px;bottom:max(4px,env(safe-area-inset-bottom))}.trk2{top:32px;bottom:20px}.keys #lever .key{display:none}#stick{width:136px;height:136px;bottom:max(8px,env(safe-area-inset-bottom))}#stick i{width:56px;height:56px;margin:-28px 0 0 -28px}.keys #stick .key{display:none}
+ #acts{right:calc(var(--r) + 146px);width:98px;gap:7px;bottom:max(8px,env(safe-area-inset-bottom))}#acts button{min-height:50px}#acts b{font-size:14px;text-align:center}#acts span{font-size:11.5px}
+ #mapb{top:calc(var(--t) + 34px);width:112px}#map{width:112px;height:112px}#gwind{font-size:12px;margin-top:1px}#gtag{top:calc(var(--t) + 30px);font-size:13px}body[data-mode=play] #cap{top:calc(var(--t) + 30px);max-width:min(440px,48vw)}}
 @media (max-height:480px) and (max-width:740px){.sub{width:150px;overflow:hidden;text-overflow:ellipsis}}
-@media (prefers-reduced-motion:reduce){#res{animation:none}#cap,#load{transition:none}}
+@media (prefers-reduced-motion:reduce){#res{animation:none}#cap,#load{transition:none}#end,#acts .hot{animation:none}}
 </style>
 </head>
-<body>
-<canvas id="c" aria-label="Трёхмерная сцена посадки корабля Starship на башню"></canvas>
+<body data-mode="show">
+<canvas id="c" data-a="scene"></canvas>
 <div class="shade a"></div><div class="shade b"></div>
 <header>
- <div><h1>Посадка Starship</h1><div class="sub" id="sub"></div></div>
- <div class="top"><button id="light">День</button><button id="snd" aria-pressed="false">Звук</button><button id="info">О модели</button></div>
+ <div><h1 data-t="title"></h1><div class="sub" id="sub"></div><div id="gname"></div></div>
+ <div class="top"><button id="toGame" data-t="play"></button><button id="light" class="sh"></button><button id="snd" aria-pressed="false" data-t="sound"></button><button id="info" data-t="about"></button><button id="bPause" data-t="g.menu"></button></div>
 </header>
+<div id="mark" hidden><span data-t="g.here"></span></div><div id="spot" hidden><span data-t="g.tower"></span></div>
+<div id="hud" hidden>
+ <div id="gtag" hidden></div>
+ <div id="mapb"><canvas id="map" data-a="g.map"></canvas><div id="gwind"></div></div>
+ <div id="strip" data-a="instruments" role="group"></div>
+ <div id="lever" role="slider" tabindex="-1" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-labelledby="levT"><div id="levT"></div><div class="key u">E / Shift ▲</div><div class="trk2"><div class="zone"></div><div class="ticks"></div><div class="now"></div><div class="knob"></div></div><div class="key d">Q / Ctrl ▼</div></div>
+ <div id="stick" data-a="g.stick" role="group"><i></i><div class="key">W A S D</div></div>
+ <div id="acts"><button id="bIgn" data-k="␣"></button><button id="bCut" data-k="X"></button><button id="bArm" data-k="F"></button></div>
+</div>
 <div id="cap" role="status"></div>
-<section id="res" hidden aria-live="polite"><button class="x-b" id="resx" aria-label="Закрыть">×</button><h2></h2><p></p><table><tbody></tbody></table></section>
-<section id="panel" aria-label="Приборы и управление">
+<section id="res" hidden aria-live="polite"><button class="x-b" id="resx" data-a="close">×</button><h2></h2><p></p><table><tbody></tbody></table><button id="resPlay" class="btn pri" hidden data-t="g.playThis"></button></section>
+<section id="panel" data-a="instruments">
  <div class="tele">
-  <div class="big sp"><div class="k">Скорость</div><div class="v" id="spd"><b></b> <small>км/ч</small></div></div>
-  <div class="big al"><div class="k">Высота</div><div class="v" id="alt"><b></b> <small>м</small></div></div>
+  <div class="big sp"><div class="k" data-t="speed"></div><div class="v" id="spd"><b></b> <small data-t="kmh"></small></div></div>
+  <div class="big al"><div class="k" data-t="height"></div><div class="v" id="alt"><b></b> <small data-t="m"></small></div></div>
   <div id="phase"></div>
-  <div class="wind"><div class="k">Ветер</div><div class="ic"><svg width="20" height="20" viewBox="-10 -10 20 20" aria-hidden="true"><g id="wa"><path d="M0 8V-7M-4.5-2.5 0-7.5 4.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></g></svg><div class="v" id="win"></div></div></div>
-  <div class="ti"><div class="k">Наклон</div><div class="ic"><svg width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M0-14V14" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 2"/><g id="ti"><path d="M-2.4 11V-5.5C-2.4-9-1-11.5 0-13 1-11.5 2.4-9 2.4-5.5V11Z" fill="currentColor"/><path d="M-2.4 11V3L-4.6 6V11ZM2.4 11V3L4.6 6V11ZM-2.2-7.5-4.4-5V-2.6H-2.2ZM2.2-7.5 4.4-5V-2.6H2.2Z" fill="currentColor"/></g></svg><div class="v" id="til"></div></div></div>
-  <div class="fu"><div class="k">Топливо</div><div class="v" id="fue"></div><div class="bar" id="fub"><i></i></div></div>
-  <div class="en"><div class="k">Двигатели</div><div class="ic"><svg width="36" height="36" viewBox="-18 -18 36 36" id="eng" aria-hidden="true"></svg><div class="v" id="enn"></div></div></div>
+  <div class="wind"><div class="k" data-t="wind"></div><div class="ic"><svg width="20" height="20" viewBox="-10 -10 20 20" aria-hidden="true"><g id="wa"><path d="M0 8V-7M-4.5-2.5 0-7.5 4.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></g></svg><div class="v" id="win"></div></div></div>
+  <div class="ti"><div class="k" data-t="tilt"></div><div class="ic"><svg width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M0-14V14" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 2"/><g id="ti"><path d="M-2.4 11V-5.5C-2.4-9-1-11.5 0-13 1-11.5 2.4-9 2.4-5.5V11Z" fill="currentColor"/><path d="M-2.4 11V3L-4.6 6V11ZM2.4 11V3L4.6 6V11ZM-2.2-7.5-4.4-5V-2.6H-2.2ZM2.2-7.5 4.4-5V-2.6H2.2Z" fill="currentColor"/></g></svg><div class="v" id="til"></div></div></div>
+  <div class="fu"><div class="k" data-t="fuel"></div><div class="v" id="fue"></div><div class="bar" id="fub"><i></i></div></div>
+  <div class="en"><div class="k" data-t="engines"></div><div class="ic"><svg width="36" height="36" viewBox="-18 -18 36 36" id="eng" aria-hidden="true"></svg><div class="v" id="enn"></div></div></div>
  </div>
- <div class="tl"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Время полёта"><div class="trk" id="trk"><i></i></div></div>
+ <div class="tl"><input type="range" id="seek" min="0" max="1000" value="0" data-a="flightTime"><div class="trk" id="trk"><i></i></div></div>
  <div class="row">
-  <div class="grp play"><button id="play" aria-label="Пауза"></button><button id="rep">Повторить</button><span class="grp" id="spds" role="group" aria-label="Скорость показа"></span></div>
-  <div class="grp cam" id="cams" role="group" aria-label="Камера"></div>
-  <div class="grp go"><label class="sel"><select id="cond" aria-label="Условия полёта"></select></label><button id="new">Новый полёт</button></div>
+  <div class="grp play"><button id="play" ></button><button id="rep" data-t="repeat"></button><span class="grp" id="spds" role="group" data-a="showSpeed"></span></div>
+  <div class="grp cam" id="cams" role="group" data-a="camera"></div>
+  <div class="grp go"><label class="sel"><select id="cond" data-a="conditions"></select></label><button id="new" data-t="newFlight"></button></div>
  </div>
 </section>
-<dialog id="dlg" aria-labelledby="dh"><button class="x-b" id="dlgx" aria-label="Закрыть">×</button><div class="doc" tabindex="-1">
- <h2 id="dh">Что здесь настоящее, а что допущение</h2>
- <p>Полёт не записан заранее. Симулятор считает силы 200 раз в секунду, автопилот 50 раз в секунду читает датчики с шумом и командует двигателями, закрылками и руками башни. Номер и тип полёта он не знает.</p>
- <h3>Из открытых данных</h3>
- <ul><li>Корабль: длина около 52 м, диаметр 9 м, три обычных двигателя Raptor и три вакуумных. Вакуумные при посадке не работают.</li><li>Башня высотой 146 м, руки смыкаются вокруг корабля, и он повисает на упорах.</li><li>Порядок посадки: падение брюхом вниз, запуск трёх двигателей, переворот, затем два двигателя, потом один.</li><li>Корабль впервые поймали 14&nbsp;ноября 2026 года в 15-м полёте (Ship 42). 22&nbsp;декабря 2026 года в 16-м полёте поймали Ship 43.</li></ul>
- <h3>Допущения модели</h3>
- <ul><li>Сухая масса 120 т, запас топлива 19–33 т, тяга и дросселирование двигателей, аэродинамика корпуса и закрылков.</li><li>Размеры рук, высота ловли 95 м и пределы: вниз до 2,5 м/с, вбок до 1,5 м/с, наклон до 5°.</li><li>Ветер, порывы, отказы двигателей и стартовая точка на высоте около 3 км.</li><li>Берег, лагуна, постройки, погода, дым и форма факела нарисованы по фотографиям площадки, без точных размеров.</li><li>После касания упоров и после неудачи движение и взрыв показаны условно: симулятор на этом заканчивается.</li></ul>
- <h3>Условие «За пределом»</h3>
- <p>Автопилот настроен на условия симулятора и почти не промахивается. Чтобы увидеть неудачу, выберите «За пределом»: там ураганный ветер или почти пустые баки, которых в обычных полётах нет.</p>
- <h3>Источник</h3><p>Википедия: статьи о 15-м и 16-м полётах Starship, о корабле и о площадке Starbase. Это не проект SpaceX.</p>
-</div></dialog>
-<div id="load"><div>Собираю корабль и башню…</div></div>
-<script src="en.js"></script>
-<script>function again(){try{if(!sessionStorage.r){sessionStorage.r=1;return location.reload()}}catch(e){}document.querySelector("#load div").textContent="Файлы страницы не загрузились. Обновите страницу."}</script>
+<section id="home" class="sheet" hidden aria-labelledby="hLead">
+ <h2 id="hLead"></h2><p id="hSub"></p>
+ <div class="main"><button id="hGo" class="btn pri"></button><button id="hAgain" class="btn" data-t="g.again" hidden></button></div>
+ <div class="seg" id="hM" role="group" data-a="g.mode"></div><p id="hHelp"></p>
+ <div class="two"><label class="sel"><span class="k" data-t="g.weather"></span><select id="hW"></select></label><label class="sel"><span class="k" data-t="g.fault"></span><select id="hF"></select></label></div>
+ <button id="hDay" class="link"><b></b><span></span></button>
+ <div class="foot"><button id="hAuto" data-t="g.watch"></button><button id="hHint"></button><span id="hTally"></span></div>
+</section>
+<section id="end" class="sheet" hidden aria-live="polite">
+ <h2></h2><div class="stars" role="img"></div><p class="why"></p><table></table><p class="auto"></p>
+ <div class="main"><button id="eAgain" class="btn pri" data-t="g.again"></button><button id="eNew" class="btn" data-t="g.fresh"></button></div>
+ <input id="eLink" readonly hidden data-a="g.share">
+ <div class="foot"><button id="eAuto" data-t="g.watchAuto"></button><button id="eShare"></button><button id="eMenu" data-t="g.menu"></button></div>
+</section>
+<dialog id="dlg" aria-labelledby="dh"><button class="x-b" id="dlgx" data-a="close">×</button><div class="doc" id="doc" tabindex="-1"></div></dialog>
+<div id="load"><div></div></div>
+<script>var EN=!/[?&]lang=ru/.test(location.search)&&(/[?&]lang=en/.test(location.search)||!/^(ru|be)/i.test(navigator.language||""));document.querySelector("#load div").textContent=EN?"Building the ship and the tower…":"Собираю корабль и башню…";function again(){try{if(!sessionStorage.r){sessionStorage.r=1;return location.reload()}}catch(e){}document.querySelector("#load div").textContent=EN?"The page files did not load. Please refresh.":"Файлы страницы не загрузились. Обновите страницу."}</script>
 <script type="module" src="app.js" onerror="again()"></script>
 </body>
 </html>
